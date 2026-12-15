@@ -1,0 +1,2313 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#003b70" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Work Time" />
+    <meta
+      name="description"
+      content="An Arizona shift clock, a time-off slider, and calculators for daily and weekly PTO. Plan work hours and convert minutes to decimal time."
+    />
+    <title>Work Time Command Center</title>
+    <style>
+      :root {
+        font-family:
+          Inter,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        color: #072648;
+        background: #f1f4f8;
+        font-size: 16px;
+        --ink: #042447;
+        --muted: #425d79;
+        --line: #cdd9e5;
+        --teal: #00346c;
+        --mint: #abd4ff;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      header {
+        background: #fff;
+        border-bottom: 1px solid var(--line);
+      }
+      main,
+      .headerin {
+        max-width: 1100px;
+        margin: auto;
+        padding-inline: clamp(16px, 4vw, 48px);
+      }
+      .headerin {
+        min-height: 67px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .brand,
+      .cardtitle,
+      .schedulehead,
+      .plain,
+      .reset,
+      .primary,
+      nav button,
+      .date,
+      .brandmark {
+        display: flex;
+        align-items: center;
+      }
+      .brand {
+        gap: 10px;
+        font-weight: 750;
+        letter-spacing: -0.03em;
+        font-size: 1.15rem;
+      }
+      .brandtail {
+        color: var(--muted);
+        font-size: 0.94rem;
+        font-weight: 500;
+        letter-spacing: 0;
+      }
+      .brandmark {
+        width: 30px;
+        height: 30px;
+        background: #0054a6;
+        border-radius: 9px;
+        position: relative;
+        justify-content: center;
+      }
+      .brandmark:before {
+        content: "";
+        height: 16px;
+        width: 16px;
+        border: 1.7px solid #94c8ff;
+        border-radius: 50%;
+      }
+      .brandmark:after {
+        content: "";
+        position: absolute;
+        width: 5px;
+        height: 6px;
+        border-left: 1.7px solid #94c8ff;
+        border-bottom: 1.7px solid #94c8ff;
+        left: 14px;
+        top: 8px;
+      }
+      .titlebar {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 32px 0 18px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(1.85rem, 3.7vw, 2.8rem);
+        line-height: 1.12;
+        letter-spacing: -0.052em;
+        font-weight: 690;
+      }
+      h2 {
+        letter-spacing: -0.035em;
+        font-size: 1.34rem;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+      }
+      button {
+        cursor: pointer;
+        min-height: 44px;
+        border: 0;
+        font-weight: 620;
+        touch-action: manipulation;
+      }
+      button:focus-visible,
+      a:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 3px solid #004998;
+        outline-offset: 2px;
+      }
+      .date,
+      .caption,
+      .hint,
+      small,
+      p {
+        color: var(--muted);
+      }
+      .date {
+        font-size: 0.9rem;
+        font-weight: 500;
+      }
+      .plain,
+      .reset {
+        gap: 8px;
+        color: var(--ink);
+        background: transparent;
+      }
+      .plain {
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        min-height: 44px;
+      }
+      .hero {
+        padding: 26px 30px 19px;
+        color: white;
+        border-radius: 18px;
+        background: linear-gradient(112deg, #003b70, #0758a5);
+        position: relative;
+        overflow: hidden;
+      }
+      .heroTop,
+      .scale {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .eyebrow,
+      .scale,
+      .clock,
+      .amount strong,
+      .ledger b,
+      .facts strong,
+      .summary strong {
+        font-variant-numeric: tabular-nums;
+      }
+      .eyebrow,
+      .scale {
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      }
+      .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: 0.13em;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: #0c4480;
+      }
+      .white {
+        color: #8ebdef;
+      }
+      .clock {
+        font-size: clamp(2.7rem, 5.5vw, 4.4rem);
+        font-weight: 570;
+        letter-spacing: -0.06em;
+        line-height: 1.08;
+        margin-top: 4px;
+      }
+      .clock small {
+        font-size: 0.29em;
+        letter-spacing: 0.02em;
+        color: #a9cff8;
+        margin-left: 0.45em;
+      }
+      .heroright {
+        text-align: right;
+        align-self: center;
+      }
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: #0f3864;
+        border: 1px solid #38628e;
+        border-radius: 30px;
+        padding: 5px 10px;
+        font-size: 0.81rem;
+        color: #d5e9ff;
+      }
+      .status:before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #91c1f5;
+      }
+      .status.active:before {
+        background: #79baff;
+      }
+      #countdown {
+        font-size: 0.98rem;
+        margin-top: 9px;
+        color: #c5daf1;
+      }
+      .track {
+        height: 22px;
+        display: flex;
+        gap: 3px;
+        margin: 20px 0 8px;
+      }
+      .tick {
+        flex: 1;
+        background: #35567a;
+        border-radius: 2px;
+      }
+      .tick.past {
+        background: #82caff;
+      }
+      .tick.current {
+        background: white;
+        box-shadow: 0 0 9px #88c2ff;
+      }
+      .scale {
+        font-size: 0.77rem;
+        color: #b3cce6;
+      }
+      .scale span:nth-child(2) {
+        color: #a4bdd7;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 1.32fr 1fr;
+        gap: 18px;
+        align-items: stretch;
+      }
+      .card,
+      .resultcard,
+      .schedule {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: #fff;
+        padding: 24px;
+      }
+      .resultcard {
+        background: #eaf4ff;
+        border-color: #bed7f1;
+      }
+      .cardtitle {
+        gap: 11px;
+        margin-bottom: 20px;
+      }
+      .tile {
+        background: #e2ecf6;
+        color: #07488d;
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+      }
+      i {
+        display: inline-flex;
+      }
+      i svg {
+        width: 18px;
+        height: 18px;
+      }
+      nav {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin: 16px 0 18px;
+        border-bottom: 1px solid var(--line);
+      }
+      nav button {
+        gap: 8px;
+        padding: 0 15px;
+        background: transparent;
+        color: var(--muted);
+        border-bottom: 3px solid transparent;
+        min-height: 48px;
+      }
+      nav button[aria-current="page"] {
+        color: #003268;
+        border-bottom-color: #0150a5;
+      }
+      .modes {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 3px;
+        background: #edf2f7;
+        padding: 4px;
+        border: 1px solid #dce3ea;
+        border-radius: 10px;
+        margin-bottom: 18px;
+      }
+      .modes button {
+        background: transparent;
+        border-radius: 7px;
+        font-size: 0.88rem;
+        color: #395471;
+      }
+      .modes button[aria-pressed="true"] {
+        color: #003165;
+        background: white;
+        box-shadow: 0 1px 4px #0e325826;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 14px;
+      }
+      label {
+        display: block;
+        min-width: 0;
+        color: #244160;
+        font-size: 0.89rem;
+        font-weight: 620;
+        margin-bottom: 14px;
+      }
+      input,
+      select {
+        min-width: 0;
+        max-width: 100%;
+        width: 100%;
+        margin-top: 7px;
+        height: 46px;
+        border: 1px solid #b5c6d9;
+        border-radius: 8px;
+        background: #fff;
+        color: var(--ink);
+        font-size: 1rem;
+        line-height: normal;
+        padding: 0 11px;
+      }
+      input[type="time"] {
+        display: block;
+        -webkit-appearance: none;
+        appearance: none;
+        text-align: left;
+      }
+      input::-webkit-date-and-time-value {
+        text-align: left;
+      }
+      input:disabled {
+        color: #576d85;
+        background: #eef1f5;
+        opacity: 1;
+      }
+      select {
+        appearance: none;
+        padding-right: 34px;
+        background: white
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23243e5a' stroke-width='1.8'/%3E%3C/svg%3E")
+          no-repeat right 12px center;
+      }
+      .hint,
+      .caption,
+      .summary p {
+        font-size: 0.88rem;
+        line-height: 1.5;
+      }
+      .hint {
+        margin: -4px 0 6px;
+      }
+      .reset {
+        color: var(--teal);
+        font-size: 0.88rem;
+        padding: 0 3px;
+      }
+      .resultcard h2 {
+        font-size: 1.2rem;
+        margin: 14px 0 0;
+      }
+      .amount {
+        display: flex;
+        align-items: baseline;
+        gap: 7px;
+      }
+      .amount strong {
+        font-size: 3.8rem;
+        letter-spacing: -0.07em;
+        line-height: 1.1;
+      }
+      .amount span {
+        color: #416184;
+        font-size: 1.4rem;
+      }
+      .ledger {
+        margin: 16px 0 15px;
+        border-top: 1px solid #bacee3;
+        padding-top: 9px;
+      }
+      .ledger div {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        color: #304e6f;
+        font-size: 0.92rem;
+        line-height: 1.85;
+      }
+      .ledger b {
+        color: var(--ink);
+        text-align: right;
+      }
+      .primary {
+        justify-content: center;
+        gap: 8px;
+        background: #0054a6;
+        color: white;
+        width: 100%;
+        padding: 10px 15px;
+        border-radius: 9px;
+        font-size: 0.94rem;
+      }
+      .primary:disabled {
+        opacity: 0.5;
+      }
+      .schedule {
+        margin-top: 18px;
+        padding: 20px 24px;
+      }
+      .schedulehead {
+        gap: 9px;
+      }
+      .schedulehead h2 {
+        font-size: 1.05rem;
+      }
+      .schedulehead span {
+        margin-left: auto;
+        font-size: 0.84rem;
+        color: var(--muted);
+      }
+      .facts {
+        display: grid;
+        grid-template-columns: 1.5fr repeat(3, 1fr);
+        margin-top: 16px;
+      }
+      .facts div + div {
+        border-left: 1px solid var(--line);
+        padding-left: 20px;
+      }
+      .facts strong,
+      .facts small {
+        display: block;
+      }
+      .facts strong {
+        margin-top: 5px;
+        font-size: 1rem;
+      }
+      .facts small {
+        font-size: 0.83rem;
+      }
+      .summary {
+        padding: 17px 0;
+        border-top: 1px solid var(--line);
+        margin-top: 10px;
+      }
+      .summary span {
+        color: var(--muted);
+      }
+      .summary strong {
+        display: block;
+        font-size: 1.9rem;
+        letter-spacing: -0.04em;
+        margin: 5px 0;
+      }
+      .ref div {
+        padding: 9px;
+      }
+      .weekday {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 5px 0;
+      }
+      .weekday input {
+        width: 95px;
+        margin: 0;
+      }
+      .presets {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        margin-bottom: 14px;
+      }
+      .presets button {
+        background: #e9f0f8;
+        color: #0c3c6f;
+        border-radius: 8px;
+        padding: 0 10px;
+        font-size: 0.85rem;
+      }
+      .card p + p,
+      .card h2 + p {
+        margin-top: 12px;
+      }
+      .card p {
+        line-height: 1.5;
+      }
+      footer {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 20px 0 max(26px, env(safe-area-inset-bottom));
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+      #offline.ready:before {
+        content: "";
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        background: #0052aa;
+        border-radius: 50%;
+        margin-right: 7px;
+      }
+      #toast:not(:empty) {
+        position: fixed;
+        bottom: max(18px, env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%);
+        background: var(--ink);
+        color: white;
+        box-shadow: 0 3px 14px #051f3b30;
+        border-radius: 10px;
+        padding: 12px 20px;
+        text-align: center;
+        z-index: 9;
+      }
+      .card [role="status"]:empty {
+        display: none;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 720px) {
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .hero {
+          padding: 20px;
+        }
+        .brandtail {
+          display: none;
+        }
+        .facts {
+          grid-template-columns: 1.3fr 1fr;
+          gap: 16px;
+        }
+        .facts div + div {
+          border: 0;
+          padding: 0;
+        }
+        .card,
+        .resultcard,
+        .schedule {
+          padding: 20px;
+        }
+        .titlebar {
+          margin-top: 22px;
+          align-items: start;
+          flex-direction: column;
+          gap: 5px;
+        }
+        .track {
+          gap: 2px;
+        }
+        .heroright {
+          max-width: 46%;
+        }
+        #countdown {
+          font-size: 0.86rem;
+        }
+        nav {
+          gap: 0;
+          justify-content: space-between;
+        }
+        nav button {
+          padding: 0 5px;
+          gap: 5px;
+          font-size: 0.85rem;
+        }
+        h2 {
+          font-size: 1.2rem;
+        }
+        .headerin {
+          min-height: 58px;
+        }
+        .clock {
+          font-size: 2.7rem;
+        }
+        .layout {
+          gap: 12px;
+        }
+        .facts strong {
+          font-size: 0.93rem;
+        }
+        #scaleMid {
+          display: none;
+        }
+      }
+      @media (max-width: 380px) {
+        nav i {
+          display: none;
+        }
+        .hero {
+          padding: 16px;
+        }
+        .pair {
+          gap: 0 8px;
+        }
+        .modes button {
+          padding: 2px;
+        }
+        .clock {
+          font-size: 2.3rem;
+        }
+        .status {
+          font-size: 0.75rem;
+        }
+        .card,
+        .resultcard {
+          padding: 16px;
+        }
+      }
+
+      .sliderCard {
+        grid-column: 1/-1;
+        border: 1px solid #bed3ec;
+        border-top: 4px solid #0054a6;
+        background: white;
+        border-radius: 16px;
+        padding: 22px 24px;
+      }
+      .sliderHead,
+      .sliderBody,
+      .outTimes,
+      .sliderAmount,
+      .sliderScale {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+      }
+      .sliderHead h2 {
+        font-size: 1.5rem;
+      }
+      .sliderHead p,
+      .sliderOut p {
+        font-size: 0.91rem;
+        margin-top: 5px;
+      }
+      .sliderHead button {
+        color: #004886;
+        white-space: nowrap;
+      }
+      .sliderBody {
+        margin-top: 20px;
+        align-items: stretch;
+        gap: 30px;
+      }
+      .sliderControl,
+      .sliderOut {
+        flex: 1;
+        min-width: 0;
+      }
+      .sliderControl > label:first-child {
+        margin: 0 0 4px;
+      }
+      .sliderAmount {
+        justify-content: flex-start;
+        align-items: baseline;
+      }
+      .sliderAmount output {
+        font-size: 2.1rem;
+        font-weight: 700;
+        letter-spacing: -0.05em;
+        color: #003b70;
+      }
+      .sliderAmount span,
+      .sliderScale {
+        font-size: 0.84rem;
+        color: #405a75;
+      }
+      .sliderScale span:last-child {
+        text-align: right;
+      }
+      #ptoRange {
+        --fill: 0%;
+        appearance: none;
+        -webkit-appearance: none;
+        background: transparent;
+        height: 44px;
+        padding: 0;
+        margin: 0;
+        border: 0;
+        cursor: pointer;
+        display: block;
+      }
+      #ptoRange::-webkit-slider-runnable-track {
+        height: 8px;
+        border-radius: 8px;
+        background: linear-gradient(to right, #0054a6 var(--fill), #d6e4f2 var(--fill));
+      }
+      #ptoRange::-moz-range-track {
+        height: 8px;
+        border-radius: 8px;
+        background: linear-gradient(to right, #0054a6 var(--fill), #d6e4f2 var(--fill));
+      }
+      #ptoRange::-webkit-slider-thumb {
+        appearance: none;
+        -webkit-appearance: none;
+        background: white;
+        border: 4px solid #0054a6;
+        border-radius: 50%;
+        width: 28px;
+        height: 28px;
+        margin-top: -10px;
+        box-shadow: 0 2px 6px #002e6050;
+      }
+      #ptoRange::-moz-range-thumb {
+        background: white;
+        border: 4px solid #0054a6;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+      }
+      .lunchCheck {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-height: 44px;
+        margin: 7px 0 0;
+      }
+      .lunchCheck input {
+        width: 19px;
+        height: 19px;
+        accent-color: #0054a6;
+        margin: 0;
+      }
+      .sliderOut {
+        background: #eef5ff;
+        padding: 18px 20px;
+        border-radius: 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .outTimes {
+        align-items: flex-start;
+      }
+      .outTimes div {
+        flex: 1;
+      }
+      .outTimes div + div {
+        border-left: 1px solid #bfcfe2;
+        padding-left: 14px;
+      }
+      .outTimes span {
+        font-size: 0.86rem;
+        color: #3d5872;
+      }
+      .outTimes b {
+        display: block;
+        color: #003b70;
+        font-size: clamp(1.15rem, 2.4vw, 1.8rem);
+        letter-spacing: -0.04em;
+        margin: 5px 0;
+      }
+      .sliderOut p {
+        border-top: 1px solid #c8daee;
+        padding-top: 11px;
+        color: #344f69;
+        line-height: 1.45;
+      }
+      .sliderControl p:empty {
+        display: none;
+      }
+      a {
+        color: #0054a6;
+      }
+      @media (max-width: 720px) {
+        .sliderCard {
+          padding: 18px;
+        }
+        .sliderBody {
+          flex-direction: column;
+          gap: 8px;
+          margin-top: 16px;
+        }
+        .sliderHead {
+          align-items: flex-start;
+          gap: 8px;
+        }
+        .sliderHead .plain {
+          padding: 0 8px;
+          font-size: 0.83rem;
+        }
+        .sliderOut {
+          padding: 14px;
+        }
+        .sliderScale {
+          gap: 4px;
+        }
+        .outTimes b {
+          font-size: 1.35rem;
+        }
+      }
+
+      .clock small {
+        white-space: nowrap;
+        display: inline-block;
+      }
+      .clockTools {
+        margin-top: 16px;
+        padding-top: 13px;
+        border-top: 1px solid #ffffff30;
+      }
+      .clockToolsRow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px 16px;
+        flex-wrap: wrap;
+      }
+      .clockInfo {
+        flex: 1;
+        min-width: 135px;
+      }
+      .clockSource {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 650;
+        font-size: 0.85rem;
+        color: #e6f5ff;
+      }
+      .clockSource::before {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #f7c879;
+        flex-shrink: 0;
+      }
+      .clockSource[data-state="network"]::before {
+        background: #b7f5bd;
+      }
+      .clockSource[data-state="manual"]::before {
+        background: #a7d6ff;
+      }
+      .clockNote {
+        color: #d0e5fa;
+        font-size: 0.76rem;
+        line-height: 1.35;
+        margin-top: 4px;
+      }
+      .clockActions {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .clockActions button {
+        border: 1px solid #ffffff54;
+        background: #ffffff15;
+        color: #fff;
+        border-radius: 8px;
+        padding: 0 11px;
+        font-size: 0.85rem;
+        font-weight: 650;
+        white-space: nowrap;
+      }
+      .clockActions button:hover {
+        background: #ffffff29;
+      }
+      .clockActions button:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+      .clockManual {
+        background: #fff;
+        color: var(--ink);
+        border-radius: 12px;
+        margin-top: 14px;
+        padding: 16px;
+      }
+      .clockManual h2 {
+        font-size: 1.05rem;
+        margin: 0 0 8px;
+      }
+      .clockManual p {
+        font-size: 0.85rem;
+        margin-bottom: 12px;
+      }
+      .clockManual .pair {
+        gap: 10px;
+      }
+      .clockManual .pair label {
+        margin-bottom: 10px;
+      }
+      .clockManual .primary {
+        margin-top: 2px;
+      }
+      .clockManual .manualError:not(:empty) {
+        margin: 8px 0 0;
+        color: #a1271b;
+      }
+      .clockPrivacy {
+        margin-top: 12px;
+        font-size: 0.82rem;
+      }
+      .clockPrivacy a {
+        color: inherit;
+      }
+      .clockPrivacy summary {
+        cursor: pointer;
+      }
+      .clockPrivacy p {
+        color: #d0e5fa;
+        font-size: 0.8rem;
+        margin-top: 6px;
+        line-height: 1.45;
+      }
+      .clockPrivacy {
+        color: #d0e5fa;
+      }
+      @media (max-width: 480px) {
+        .clock small {
+          font-size: 0.3em;
+          letter-spacing: 0;
+          margin-left: 0.3em;
+        }
+        .clockActions button {
+          padding: 0 9px;
+        }
+        .clockToolsRow {
+          align-items: flex-start;
+        }
+        .clockInfo {
+          flex-basis: 100%;
+        }
+        .clockTools {
+          margin-top: 13px;
+        }
+        .clockManual .pair {
+          grid-template-columns: 1fr;
+        }
+        .clockManual {
+          padding: 12px;
+        }
+      }
+
+      .applyTimes {
+        display: flex;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      .applyTimes button {
+        flex: 1;
+        min-height: 40px;
+        background: #fff;
+        color: #004886;
+        border: 1px solid #b5ceeb;
+        border-radius: 9px;
+        font-size: 0.9rem;
+      }
+      .applyTimes button:hover,
+      .plain:hover,
+      .presets button:hover {
+        background: #deedff;
+      }
+      button.primary:hover {
+        background: #004081;
+      }
+      button:disabled {
+        cursor: default;
+      }
+      .clockActions button:focus-visible,
+      .clockPrivacy summary:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 3px;
+      }
+      .draftNote {
+        font-size: 0.84rem;
+        margin-top: 13px;
+      }
+      #settings p + h2 {
+        margin-top: 22px;
+      }
+      .ledger b,
+      .amount strong,
+      .summary strong {
+        overflow-wrap: anywhere;
+      }
+      #dailyHeading {
+        scroll-margin-top: 20px;
+      }
+      #dailyHeading:focus {
+        outline: 0;
+      }
+      #clock small {
+        margin-left: 0.14em;
+      }
+      #clock {
+        white-space: nowrap;
+      }
+      @media (max-width: 480px) {
+        .sliderHead h2 {
+          font-size: 1.24rem;
+        }
+        .sliderHead p {
+          font-size: 0.85rem;
+        }
+        .sliderAmount {
+          gap: 9px;
+          flex-wrap: wrap;
+        }
+        .clock {
+          font-size: clamp(1.7rem, 8.2vw, 2.5rem);
+        }
+        .heroTop .eyebrow {
+          font-size: 0.68rem;
+          letter-spacing: 0.075em;
+        }
+        .heroright {
+          max-width: 44%;
+        }
+        #countdown {
+          font-size: 0.8rem;
+        }
+        .outTimes b {
+          font-size: 1.12rem;
+        }
+        .applyTimes button {
+          font-size: 0.83rem;
+        }
+        .facts {
+          grid-template-columns: 1fr 1fr;
+        }
+        .facts div:first-child {
+          grid-column: 1/-1;
+        }
+        .facts div:last-child {
+          grid-column: 1/-1;
+        }
+      }
+      @media (max-width: 359px) {
+        .heroTop {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        .heroright {
+          max-width: none;
+          text-align: left;
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+        }
+        #countdown {
+          margin-top: 0;
+        }
+        .clock {
+          font-size: 2.4rem;
+        }
+        .sliderHead {
+          flex-wrap: wrap;
+        }
+        .modes button {
+          font-size: 0.81rem;
+        }
+        .outTimes b {
+          font-size: 1.03rem;
+        }
+        .sliderControl .sliderAmount output {
+          font-size: 1.68rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="headerin">
+        <div class="brand">
+          <span class="brandmark" aria-hidden="true"></span>
+          Work Time
+          <span class="brandtail">/ Command Center</span>
+        </div>
+        <button id="settingsBtn" class="plain" aria-controls="settings">
+          <i data-icon="settings"></i>
+          Settings
+        </button>
+      </div>
+    </header>
+    <main>
+      <noscript>
+        <p class="card" style="margin-top: 16px; color: #a1271b">
+          Open this file in a browser with JavaScript enabled to run the clock and calculators.
+        </p>
+      </noscript>
+      <div class="titlebar">
+        <h1 id="pageTitle">Shift dashboard</h1>
+        <span class="date" id="date"></span>
+      </div>
+      <section class="hero" aria-label="Live Arizona shift clock">
+        <div class="heroTop">
+          <div>
+            <div class="eyebrow white">Arizona time · MST</div>
+            <div class="clock" id="clock">––:––</div>
+          </div>
+          <div class="heroright">
+            <div class="status" id="status">Shift schedule</div>
+            <div id="countdown"></div>
+          </div>
+        </div>
+        <div class="track" id="track" aria-hidden="true"></div>
+        <div class="scale">
+          <span id="scaleStart"></span>
+          <span id="scaleMid">Shift timeline</span>
+          <span id="scaleEnd"></span>
+        </div>
+        <div class="clockTools">
+          <div class="clockToolsRow">
+            <div class="clockInfo">
+              <div class="clockSource" id="clockSource" data-state="device" role="status">
+                Clock starting…
+              </div>
+              <p class="clockNote" id="clockNote"></p>
+            </div>
+            <div class="clockActions">
+              <button type="button" id="syncClock">Sync now</button>
+              <button type="button" id="manualToggle" aria-expanded="false" aria-controls="clockManual">
+                Set time
+              </button>
+            </div>
+          </div>
+          <form id="clockManual" class="clockManual" hidden>
+            <h2>Calibrate Arizona clock</h2>
+            <p>
+              Enter the current date and time in Tucson or Phoenix. The next successful sync replaces
+              this setting.
+            </p>
+            <div class="pair">
+              <label>
+                Arizona date
+                <input id="manualDate" type="date" required />
+              </label>
+              <label>
+                Arizona time
+                <input id="manualTime" type="time" step="1" required />
+              </label>
+            </div>
+            <button class="primary" type="submit">Apply time</button>
+            <p class="manualError" id="manualError" role="status"></p>
+          </form>
+          <details class="clockPrivacy">
+            <summary>How the clock works</summary>
+            <p>
+              The clock displays Tucson and Phoenix time. It requests UTC from TimeAPI.io at startup and
+              every 15 minutes while online. Your schedule and PTO stay on this device. Between checks it
+              measures elapsed time. Use Set time to calibrate offline. The next successful sync replaces
+              that calibration.
+            </p>
+          </details>
+        </div>
+      </section>
+      <nav aria-label="Work time tools">
+        <button data-page="daily">
+          <i data-icon="clock"></i>
+          Daily calculator
+        </button>
+        <button data-page="planner">
+          <i data-icon="calendar"></i>
+          PTO planner
+        </button>
+        <button data-page="converter">
+          <i data-icon="swap"></i>
+          Converter
+        </button>
+      </nav>
+      <section id="daily" class="layout">
+        <article class="sliderCard" aria-labelledby="sliderTitle">
+          <div class="sliderHead">
+            <div>
+              <h2 id="sliderTitle">Time-off slider</h2>
+              <p>Choose PTO, then apply a time to the daily calculator.</p>
+            </div>
+            <button class="plain" id="copySlider">
+              <i data-icon="copy"></i>
+              Copy PTO
+            </button>
+          </div>
+          <div class="sliderBody">
+            <div class="sliderControl">
+              <label for="ptoRange">Paid time off</label>
+              <div class="sliderAmount">
+                <output id="slideAmount" for="ptoRange"></output>
+                <span id="slidePercent"></span>
+              </div>
+              <input
+                type="range"
+                id="ptoRange"
+                min="0"
+                max="31"
+                step="1"
+                value="7"
+                aria-describedby="slideScale"
+              />
+              <div class="sliderScale" id="slideScale">
+                <span>0 hrs</span>
+                <span>15-min steps</span>
+                <span id="slideMax"></span>
+              </div>
+              <label class="lunchCheck">
+                <input type="checkbox" id="slideLunch" checked />
+                <span id="slideLunchLabel">Include unpaid lunch</span>
+              </label>
+              <p id="slideBalance" class="hint"></p>
+            </div>
+            <div class="sliderOut">
+              <div class="outTimes">
+                <div>
+                  <span>Leave early at</span>
+                  <b id="slideLeave"></b>
+                </div>
+                <div>
+                  <span>Or arrive late at</span>
+                  <b id="slideArrive"></b>
+                </div>
+              </div>
+              <p id="slideDetail"></p>
+              <div class="applyTimes">
+                <button type="button" id="useLeave">Use departure</button>
+                <button type="button" id="useArrive">Use arrival</button>
+              </div>
+            </div>
+          </div>
+        </article>
+        <article class="card">
+          <div class="cardtitle">
+            <span class="tile"><i data-icon="calc"></i></span>
+            <h2 id="dailyHeading" tabindex="-1">Daily time calculator</h2>
+          </div>
+          <div class="modes" role="group" aria-label="Calculation mode">
+            <button data-mode="actual">Actual hours</button>
+            <button data-mode="leave">Leave early</button>
+            <button data-mode="arrive">Arrive late</button>
+          </div>
+          <div class="pair">
+            <label>
+              Actual start
+              <input type="time" id="start" />
+            </label>
+            <label>
+              Actual end
+              <input type="time" id="end" />
+            </label>
+          </div>
+          <div id="presets" class="presets" hidden></div>
+          <label>
+            Unpaid lunch
+            <select id="lunch">
+              <option value="auto">Automatic deduction</option>
+              <option value="yes">Lunch taken</option>
+              <option value="no">No lunch taken</option>
+            </select>
+          </label>
+          <p class="hint" id="lunchHint"></p>
+          <button class="reset" id="normal">
+            <i data-icon="reset"></i>
+            Reset normal day
+          </button>
+        </article>
+        <aside class="resultcard" aria-live="polite" aria-atomic="true">
+          <div class="eyebrow">Daily result</div>
+          <h2>PTO to enter</h2>
+          <div class="amount">
+            <strong id="pto">0.00</strong>
+            <span>hrs</span>
+          </div>
+          <div id="exact" class="caption"></div>
+          <div class="ledger">
+            <div>
+              Time on shift
+              <b id="gross"></b>
+            </div>
+            <div>
+              Unpaid lunch
+              <b id="deduct"></b>
+            </div>
+            <div>
+              Paid time worked
+              <b id="worked"></b>
+            </div>
+          </div>
+          <button class="primary" id="copyDaily">
+            <i data-icon="copy"></i>
+            Copy PTO hours
+          </button>
+        </aside>
+      </section>
+      <section id="planner" class="layout" hidden>
+        <article class="card">
+          <div class="cardtitle">
+            <span class="tile"><i data-icon="calendar"></i></span>
+            <h2>Vacation planner</h2>
+          </div>
+          <div class="pair">
+            <label>
+              Full days off
+              <input id="days" type="number" min="0" step="1" value="0" inputmode="numeric" />
+            </label>
+            <label>
+              Extra hours
+              <input id="extra" type="number" min="0" step=".01" value="0" inputmode="decimal" />
+            </label>
+          </div>
+          <label>
+            PTO balance (optional)
+            <input
+              id="balance"
+              type="number"
+              min="0"
+              step=".01"
+              placeholder="Hours available"
+              inputmode="decimal"
+            />
+          </label>
+          <div class="summary">
+            <span>Total PTO needed</span>
+            <strong id="planned"></strong>
+            <p id="remaining"></p>
+          </div>
+          <button class="primary" id="copyPlan">
+            <i data-icon="copy"></i>
+            Copy planned hours
+          </button>
+          <p id="draftStatus" class="draftNote" role="status">
+            Planner entries save in this browser when storage is available.
+          </p>
+        </article>
+        <article class="card">
+          <div class="cardtitle">
+            <span class="tile"><i data-icon="calendar"></i></span>
+            <h2>Weekly PTO</h2>
+          </div>
+          <div id="weekdays"></div>
+          <button class="reset" id="fullWeek">Set full week off</button>
+          <div class="summary">
+            <span>Total this week</span>
+            <strong id="weekTotal"></strong>
+            <p id="weekWork"></p>
+          </div>
+          <button class="primary" id="copyWeek">
+            <i data-icon="copy"></i>
+            Copy weekly hours
+          </button>
+        </article>
+      </section>
+      <section id="converter" class="layout" hidden>
+        <article class="card">
+          <div class="cardtitle">
+            <span class="tile"><i data-icon="swap"></i></span>
+            <h2>Decimal time converter</h2>
+          </div>
+          <div class="pair">
+            <label>
+              Hours
+              <input id="hours" type="number" step="1" min="0" value="0" inputmode="numeric" />
+            </label>
+            <label>
+              Minutes
+              <input id="minutes" type="number" step="1" min="0" value="15" inputmode="numeric" />
+            </label>
+          </div>
+          <div class="summary">
+            <span>Decimal hours</span>
+            <strong id="decimal"></strong>
+          </div>
+          <button class="primary" id="copyDecimal">
+            <i data-icon="copy"></i>
+            Copy decimal hours
+          </button>
+        </article>
+        <aside class="card">
+          <h2>Quick conversions</h2>
+          <div class="ledger ref">
+            <div>
+              15 minutes
+              <b>0.25 hrs</b>
+            </div>
+            <div>
+              30 minutes
+              <b>0.50 hrs</b>
+            </div>
+            <div>
+              45 minutes
+              <b>0.75 hrs</b>
+            </div>
+            <div>
+              7 hours 45 minutes
+              <b>7.75 hrs</b>
+            </div>
+          </div>
+        </aside>
+      </section>
+      <section id="settings" class="layout" hidden>
+        <form id="settingsForm" class="card">
+          <div class="cardtitle">
+            <span class="tile"><i data-icon="settings"></i></span>
+            <h2>Schedule settings</h2>
+          </div>
+          <div class="pair">
+            <label>
+              Normal start
+              <input id="normalStart" type="time" required />
+            </label>
+            <label>
+              Normal end
+              <input id="normalEnd" type="time" required />
+            </label>
+            <label>
+              Paid hours per day
+              <input
+                id="paid"
+                type="number"
+                min=".01"
+                max="24"
+                step=".01"
+                inputmode="decimal"
+                required
+              />
+            </label>
+            <label>
+              Unpaid lunch (min)
+              <input
+                id="lunchMin"
+                type="number"
+                min="0"
+                max="1439"
+                step="1"
+                inputmode="numeric"
+                required
+              />
+            </label>
+          </div>
+          <p class="hint">
+            Paid hours plus lunch must fit within your shift. An earlier end time means the next day.
+          </p>
+          <button class="primary" type="submit">Save settings</button>
+          <button type="button" class="reset" id="defaults">Restore defaults</button>
+          <p id="settingsMsg" role="status"></p>
+        </form>
+        <aside class="card">
+          <h2>Using Work Time offline</h2>
+          <p>
+            Open this HTML file in a browser with JavaScript enabled. The calculators work offline. The
+            clock starts with device time and tries to sync when online. Use
+            <strong>Set time</strong>
+            to calibrate it manually.
+          </p>
+          <h2>What stays on this device</h2>
+          <p>
+            This browser stores your schedule and planner draft, including the balance you enter, when
+            local storage is available. The clock requests UTC time from TimeAPI.io without sending your
+            schedule or PTO.
+          </p>
+          <p>Check the estimates against your workplace’s timekeeping rules.</p>
+        </aside>
+      </section>
+      <section class="schedule">
+        <div class="schedulehead">
+          <i data-icon="calendar"></i>
+          <h2>Normal schedule</h2>
+          <span>Mon – Fri</span>
+        </div>
+        <div class="facts">
+          <div>
+            <small>Shift window</small>
+            <strong id="windowText"></strong>
+          </div>
+          <div>
+            <small>Paid per day</small>
+            <strong id="paidText"></strong>
+          </div>
+          <div>
+            <small>Paid breaks</small>
+            <strong>2 × 15 min</strong>
+          </div>
+          <div>
+            <small>Unpaid lunch</small>
+            <strong id="lunchText"></strong>
+          </div>
+        </div>
+      </section>
+      <footer>
+        <span>
+          Created by
+          <b>Louis Murphy</b>
+        </span>
+        <span id="offline" role="status">Preparing offline access…</span>
+      </footer>
+    </main>
+    <div id="toast" role="status"></div>
+    <script id="time-core">
+      "use strict";
+
+      // The calculator keeps clock times in minutes and PTO balances in decimal hours.
+      const defaults = { normalStart: "12:30", normalEnd: "21:00", paid: 7.75, lunch: 45 };
+      const AUTO_LUNCH_MINUTES = 285;
+      const fmt = (n) => n.toFixed(2);
+      const mins = (t) =>
+        typeof t === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(t)
+          ? Number(t.slice(0, 2)) * 60 + Number(t.slice(3))
+          : NaN;
+      const time = (n) =>
+        [Math.floor((n % 1440) / 60), n % 60].map((x) => String(x).padStart(2, "0")).join(":");
+      const labelTime = (t) => {
+        const n = mins(t),
+          h = Math.floor(n / 60);
+        return (h % 12 || 12) + ":" + t.slice(3) + (h >= 12 ? " PM" : " AM");
+      };
+      const duration = (n) => {
+        const m = Math.round(n);
+        return Math.floor(m / 60) + "h " + (m % 60) + "m";
+      };
+      const elapsed = (a, b) => (mins(b) - mins(a) + 1440) % 1440;
+
+      function validSchedule(s) {
+        if (
+          !s ||
+          !Number.isFinite(s.paid) ||
+          s.paid <= 0 ||
+          s.paid > 24 ||
+          !Number.isInteger(s.lunch) ||
+          s.lunch < 0
+        )
+          return false;
+        const windowMinutes = elapsed(s.normalStart, s.normalEnd);
+        return Math.round(s.paid * 60) + s.lunch <= windowMinutes;
+      }
+
+      function dailyValues(start, end, choice, s) {
+        const gross = elapsed(start, end);
+        if (!Number.isFinite(gross)) throw Error("Enter both times to calculate PTO.");
+        const lunch =
+          choice === "yes" || (choice === "auto" && gross >= AUTO_LUNCH_MINUTES) ? s.lunch : 0;
+        if (lunch > gross) throw Error("Lunch exceeds time worked. Check the times or lunch choice.");
+        const worked = gross - lunch;
+        return {
+          gross,
+          lunch,
+          worked,
+          pto: Math.max(0, (Math.round(s.paid * 100) - Math.round((worked * 100) / 60)) / 100),
+        };
+      }
+      // Keep the last stop at the exact scheduled day, including non-quarter-hour schedules.
+      function planTimeOff(schedule, stop, includeLunch) {
+        const maxStop = Math.ceil(schedule.paid * 4);
+        const hoursOff = Math.min(Math.max(stop, 0) / 4, schedule.paid);
+        const exactMinutes = (schedule.paid - hoursOff) * 60;
+        const workMinutes = Math.round(exactMinutes);
+        const lunch = hoursOff === schedule.paid || !includeLunch ? 0 : schedule.lunch;
+        const span = workMinutes + lunch;
+        const shiftSpan = elapsed(schedule.normalStart, schedule.normalEnd);
+        const start = mins(schedule.normalStart);
+        const end = start + shiftSpan;
+        return {
+          maxStop,
+          hoursOff,
+          workMinutes,
+          rounded: Math.abs(workMinutes - exactMinutes) > 1e-8,
+          lunch,
+          fullDay: hoursOff === schedule.paid,
+          fits: span <= shiftSpan,
+          leave: start + span,
+          arrive: end - span,
+        };
+      }
+      function shiftTime(minute) {
+        return labelTime(time(minute)) + (minute >= 1440 ? " (+1 day)" : "");
+      }
+
+      function planTotals(days, extra, balance, paid) {
+        // Compare hundredths to avoid reporting a shortfall for e.g. 0.10 + 0.20.
+        const total = days * Math.round(paid * 100) + Math.round(extra * 100);
+        return { hours: total / 100, remaining: (Math.round(balance * 100) - total) / 100 };
+      }
+      function weeklyTotals(entries, paid) {
+        const used = entries.reduce((sum, n) => sum + Math.round(n * 100), 0);
+        const target = entries.length * Math.round(paid * 100);
+        return { hours: used / 100, remaining: (target - used) / 100, target: target / 100 };
+      }
+
+      // Tucson/Phoenix observe MST (UTC−07:00) year-round. All schedule dates below
+      // are shifted to that local wall time and accessed through UTC methods so the
+      // host device's selected timezone never enters shift or calendar calculations.
+      const AZ_OFFSET = -7 * 60 * 60 * 1000;
+      const azDate = (epoch) => new Date(epoch + AZ_OFFSET);
+      const dateKey = (d) => d.toISOString().slice(0, 10);
+      const hhmmss = (d) => d.toISOString().slice(11, 19);
+
+      // TimeAPI supplies UTC calendar fields. Avoid Date.parse of ambiguous local strings.
+      function utcFromResponse(data) {
+        if (!data || !["UTC", "Etc/UTC"].includes(data.timeZone))
+          throw Error("Expected a UTC response.");
+        const fields = ["year", "month", "day", "hour", "minute", "seconds", "milliSeconds"];
+        const v = fields.map((k) => data[k]);
+        if (v.some((n) => !Number.isInteger(n))) throw Error("Incomplete time response.");
+        const [y, m, d, h, mi, se, ms] = v;
+        if (
+          y < 2000 ||
+          y > 2100 ||
+          m < 1 ||
+          m > 12 ||
+          d < 1 ||
+          d > 31 ||
+          h < 0 ||
+          h > 23 ||
+          mi < 0 ||
+          mi > 59 ||
+          se < 0 ||
+          se > 59 ||
+          ms < 0 ||
+          ms > 999
+        )
+          throw Error("Invalid UTC response.");
+        const epoch = Date.UTC(y, m - 1, d, h, mi, se, ms),
+          check = new Date(epoch);
+        if (check.getUTCFullYear() !== y || check.getUTCMonth() !== m - 1 || check.getUTCDate() !== d)
+          throw Error("Invalid UTC date.");
+        return epoch;
+      }
+      function manualEpoch(date, time) {
+        const a = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+        const b = /^(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(time);
+        if (!a || !b) return NaN;
+        const y = +a[1],
+          m = +a[2],
+          d = +a[3],
+          h = +b[1],
+          mi = +b[2],
+          se = +(b[3] || 0);
+        if (y < 2000 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31 || h > 23 || mi > 59 || se > 59)
+          return NaN;
+        const local = Date.UTC(y, m - 1, d, h, mi, se),
+          check = new Date(local);
+        if (check.getUTCFullYear() !== y || check.getUTCMonth() !== m - 1 || check.getUTCDate() !== d)
+          return NaN;
+        return local - AZ_OFFSET;
+      }
+
+      function shiftAt(date, offset, settings) {
+        const start = new Date(date);
+        start.setUTCDate(start.getUTCDate() + offset);
+        const n = mins(settings.normalStart);
+        start.setUTCHours(Math.floor(n / 60), n % 60, 0, 0);
+        const end = new Date(start);
+        if (mins(settings.normalEnd) < n) end.setUTCDate(end.getUTCDate() + 1);
+        const m = mins(settings.normalEnd);
+        end.setUTCHours(Math.floor(m / 60), m % 60, 0, 0);
+        return { start, end };
+      }
+
+      function shiftState(now, settings) {
+        // Include Friday shifts that finish on Saturday, and Monday starts after a weekend.
+        const shifts = [-1, 0, 1, 2, 3]
+          .map((n) => shiftAt(now, n, settings))
+          .filter((x) => x.start.getUTCDay() % 6 !== 0);
+        const active = shifts.find((x) => now >= x.start && now < x.end);
+        const next = shifts.find((x) => now < x.start);
+        const today = now.getUTCDay() % 6 !== 0;
+        const done = today && now >= shiftAt(now, 0, settings).end;
+        const status = active
+          ? "On shift"
+          : done
+            ? "Shift complete"
+            : today
+              ? "Before shift"
+              : "Day off";
+        const progress = active ? (now - active.start) / (active.end - active.start) : done ? 1 : 0;
+        return { active, next, status, progress };
+      }
+    </script>
+    <script>
+      "use strict";
+      const $ = (id) => document.getElementById(id);
+      const all = (selector) => Array.from(document.querySelectorAll(selector));
+      const key = "louisWorkTimeCommandCenterSettings";
+      const names = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+      const planIds = ["days", "extra", "balance", ...names];
+      function read(k) {
+        try {
+          return JSON.parse(localStorage.getItem(k));
+        } catch {
+          return null;
+        }
+      }
+      function save(k, value) {
+        try {
+          localStorage.setItem(k, JSON.stringify(value));
+          return true;
+        } catch {
+          return false;
+        }
+      }
+      let settings = read(key);
+      if (!validSchedule(settings)) settings = { ...defaults };
+      let mode = "actual";
+      const paths = {
+        settings: "M4 7h7m4 0h5M4 17h3m4 0h9 M11 4v6m-4 4v6",
+        clock: "M12 7v5l3 2 M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0",
+        calendar: "M4 7h16v14H4z M4 10h16 M8 3v5m8-5v5",
+        calc: "M5 3h14v18H5z M8 7h8 M8 12h1m4 0h2m-7 5h1m4 0h2",
+        copy: "M8 8h12v12H8z M5 16H3V3h13v2",
+        swap: "M3 8h17l-4-4 M21 16H4l4 4",
+        reset: "M4 5v6h6 M5 10a8 8 0 1 1 1 8",
+      };
+      all("[data-icon]").forEach((i) => {
+        i.innerHTML =
+          '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+          paths[i.dataset.icon] +
+          '"/></svg>';
+      });
+      function page(id) {
+        ["daily", "planner", "converter", "settings"].forEach((x) => ($(x).hidden = x !== id));
+        all("[data-page]").forEach((b) =>
+          b.dataset.page === id
+            ? b.setAttribute("aria-current", "page")
+            : b.removeAttribute("aria-current"),
+        );
+        $("settingsBtn").setAttribute("aria-pressed", String(id === "settings"));
+        $("pageTitle").textContent = {
+          daily: "Shift dashboard",
+          planner: "PTO planner",
+          converter: "Time converter",
+          settings: "Schedule settings",
+        }[id];
+      }
+      all("[data-page]").forEach((b) => (b.onclick = () => page(b.dataset.page)));
+      $("settingsBtn").onclick = () => page($("settings").hidden ? "settings" : "daily");
+      function result(id, n, suffix = " hrs") {
+        $(id).textContent = Number.isFinite(n) ? fmt(n) + suffix : "—";
+      }
+      function copyValue(id, n) {
+        $(id).disabled = !Number.isFinite(n);
+        $(id).dataset.value = Number.isFinite(n) ? fmt(n) : "";
+      }
+      function daily() {
+        const start = $("start").value,
+          end = $("end").value;
+        try {
+          const v = dailyValues(start, end, $("lunch").value, settings);
+          if (mode !== "actual" && v.gross > elapsed(settings.normalStart, settings.normalEnd))
+            throw Error("Choose a time within your normal shift.");
+          result("pto", v.pto, "");
+          $("exact").textContent = duration(v.pto * 60) + " of time off";
+          $("gross").textContent = duration(v.gross) + (mins(end) < mins(start) ? " · overnight" : "");
+          $("deduct").textContent = v.lunch + " min";
+          $("worked").textContent = fmt(v.worked / 60) + " hrs";
+          copyValue("copyDaily", v.pto);
+        } catch (e) {
+          ["pto", "gross", "deduct", "worked"].forEach((id) => ($(id).textContent = "—"));
+          $("exact").textContent = e.message;
+          copyValue("copyDaily", NaN);
+        }
+        $("lunchHint").textContent =
+          $("lunch").value === "auto"
+            ? "Auto deducts " +
+              settings.lunch +
+              " min after " +
+              duration(AUTO_LUNCH_MINUTES) +
+              " on the clock. Paid breaks stay included."
+            : $("lunch").value === "yes"
+              ? settings.lunch + " min deducted. Paid breaks stay included."
+              : "All time on shift counts as paid.";
+      }
+      function setMode(next) {
+        if (mode !== next) $("lunch").value = "auto";
+        mode = next;
+        all("[data-mode]").forEach((b) =>
+          b.setAttribute("aria-pressed", String(b.dataset.mode === mode)),
+        );
+        $("start").value = settings.normalStart;
+        $("end").value = settings.normalEnd;
+        $("start").disabled = mode === "leave";
+        $("end").disabled = mode === "arrive";
+        const quick = $("presets");
+        quick.replaceChildren();
+        quick.hidden = mode === "actual";
+        if (mode !== "actual") {
+          const early = mode === "leave",
+            field = $(early ? "end" : "start");
+          const offset = early ? -60 : 60,
+            anchor = mins(early ? settings.normalEnd : settings.normalStart);
+          const length = elapsed(settings.normalStart, settings.normalEnd);
+          for (let i = 1; i <= 7 && 60 * i < length; i++) {
+            const t = time((anchor + i * offset + 1440) % 1440),
+              b = document.createElement("button");
+            b.textContent = labelTime(t);
+            b.onclick = () => {
+              field.value = t;
+              $("lunch").value = "auto";
+              daily();
+            };
+            quick.append(b);
+            if (i === 1) field.value = t;
+          }
+          const full = document.createElement("button");
+          full.textContent = "Full day off";
+          full.onclick = () => {
+            field.value = early ? settings.normalStart : settings.normalEnd;
+            $("lunch").value = "auto";
+            daily();
+          };
+          quick.append(full);
+        }
+        daily();
+      }
+      all("[data-mode]").forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));
+      $("normal").onclick = () => {
+        $("lunch").value = "auto";
+        setMode("actual");
+      };
+      ["start", "end", "lunch"].forEach((id) => ($(id).oninput = daily));
+      names.forEach((day) => {
+        const label = document.createElement("label");
+        label.className = "weekday";
+        label.textContent = day;
+        const input = document.createElement("input");
+        Object.assign(input, {
+          id: day,
+          type: "number",
+          min: "0",
+          step: ".01",
+          value: "0",
+          inputMode: "decimal",
+        });
+        label.append(input);
+        $("weekdays").append(label);
+      });
+      function number(id) {
+        const e = $(id);
+        return e.validity.valid && e.value !== "" ? e.valueAsNumber : NaN;
+      }
+      function renderSlider() {
+        const range = $("ptoRange");
+        range.max = Math.ceil(settings.paid * 4);
+        const plan = planTimeOff(settings, Number(range.value), $("slideLunch").checked);
+        const percent = plan.fullDay
+          ? 100
+          : Math.min(99, Math.round((100 * plan.hoursOff) / settings.paid));
+        range.style.setProperty("--fill", (100 * Number(range.value)) / plan.maxStop + "%");
+        range.setAttribute(
+          "aria-valuetext",
+          fmt(plan.hoursOff) + " hours off, " + percent + " percent of paid day",
+        );
+        $("slideAmount").textContent = fmt(plan.hoursOff) + " hrs";
+        $("slidePercent").textContent = percent + "% of paid day";
+        $("slideMax").textContent = fmt(settings.paid) + " hrs";
+        $("slideLunch").disabled = plan.fullDay || settings.lunch === 0;
+        $("slideLunchLabel").textContent = "Include " + settings.lunch + "-minute unpaid lunch";
+        const noTime = plan.fullDay ? "Day off" : "—";
+        $("slideLeave").textContent = plan.fullDay || !plan.fits ? noTime : shiftTime(plan.leave);
+        $("slideArrive").textContent = plan.fullDay || !plan.fits ? noTime : shiftTime(plan.arrive);
+        $("slideDetail").textContent = plan.fullDay
+          ? "Full day off. No clock-in or lunch needed."
+          : !plan.fits
+            ? "The remaining paid time and lunch exceed your shift window. Check your schedule settings."
+            : "Work " +
+              duration(plan.workMinutes) +
+              (plan.lunch ? " plus " + plan.lunch + " min for lunch." : " with no unpaid lunch.");
+        if (plan.rounded && plan.fits) {
+          $("slideDetail").textContent +=
+            " Clock times round to the nearest minute. The daily estimate may differ by 0.01 hr.";
+        }
+        const balance = number("balance");
+        $("slideBalance").textContent = Number.isFinite(balance)
+          ? balance >= plan.hoursOff
+            ? fmt(balance - plan.hoursOff) + " hrs left in your PTO balance."
+            : fmt(plan.hoursOff - balance) + " hrs over your PTO balance."
+          : "";
+        copyValue("copySlider", plan.fits ? plan.hoursOff : NaN);
+        $("useLeave").disabled = !plan.fits;
+        $("useArrive").disabled = !plan.fits;
+        $("useArrive").hidden = plan.fullDay;
+        $("useLeave").textContent = plan.fullDay ? "Use full day off" : "Use departure";
+        $("useLeave").onclick = () => usePlan(plan, "leave");
+        $("useArrive").onclick = () => usePlan(plan, "arrive");
+      }
+      // Only replace the actual times when the user explicitly applies a plan.
+      function usePlan(plan, nextMode) {
+        setMode(nextMode);
+        const departing = nextMode === "leave";
+        const input = $(departing ? "end" : "start");
+        input.value = time(departing ? plan.leave : plan.arrive);
+        $("lunch").value = plan.fullDay ? "auto" : plan.lunch > 0 ? "yes" : "no";
+        daily();
+        $("dailyHeading").focus({ preventScroll: true });
+        $("dailyHeading").closest("article").scrollIntoView({ block: "nearest" });
+      }
+      $("ptoRange").oninput = renderSlider;
+      $("slideLunch").onchange = renderSlider;
+
+      function planner() {
+        renderSlider();
+        const { hours, remaining } = planTotals(
+          number("days"),
+          number("extra"),
+          number("balance"),
+          settings.paid,
+        );
+        result("planned", hours);
+        copyValue("copyPlan", hours);
+        $("remaining").textContent = !Number.isFinite(hours)
+          ? "Enter whole days and nonnegative extra hours."
+          : !$("balance").value && !$("balance").validity.badInput
+            ? ""
+            : !Number.isFinite(remaining)
+              ? "Enter a valid balance."
+              : remaining < 0
+                ? fmt(-remaining) + " hrs over your balance."
+                : fmt(remaining) + " hrs remaining.";
+        const week = weeklyTotals(names.map(number), settings.paid);
+        result("weekTotal", week.hours);
+        copyValue("copyWeek", week.hours);
+        $("weekWork").textContent = Number.isFinite(week.hours)
+          ? fmt(week.remaining) + " work hours remaining of " + fmt(week.target) + "."
+          : "Enter 0 to " + fmt(settings.paid) + " hours for each weekday.";
+      }
+      function storePlan() {
+        const saved = save(
+          "workTimePtoDraft",
+          Object.fromEntries(planIds.map((id) => [id, $(id).value])),
+        );
+        $("draftStatus").textContent = saved
+          ? "Draft saved in this browser."
+          : "Storage unavailable. This draft lasts only until you reload.";
+      }
+      const draft = read("workTimePtoDraft");
+      if (draft) $("draftStatus").textContent = "Draft restored from this browser.";
+      planIds.forEach((id) => {
+        if (typeof draft?.[id] === "string") $(id).value = draft[id];
+        $(id).oninput = () => {
+          planner();
+          storePlan();
+        };
+      });
+      $("fullWeek").onclick = () => {
+        names.forEach((id) => ($(id).value = settings.paid));
+        planner();
+        storePlan();
+      };
+      function convert() {
+        const value = number("hours") + number("minutes") / 60;
+        result("decimal", value);
+        copyValue("copyDecimal", value);
+      }
+      ["hours", "minutes"].forEach((id) => ($(id).oninput = convert));
+      let timer;
+      function message(msg) {
+        clearTimeout(timer);
+        $("toast").textContent = msg;
+        timer = setTimeout(() => ($("toast").textContent = ""), 2400);
+      }
+      ["copyDaily", "copyWeek", "copyPlan", "copyDecimal", "copySlider"].forEach(
+        (id) =>
+          ($(id).onclick = async () => {
+            const value = $(id).dataset.value;
+            try {
+              await navigator.clipboard.writeText(value);
+            } catch {
+              const field = document.createElement("textarea");
+              field.value = value;
+              document.body.append(field);
+              field.select();
+              field.setSelectionRange(0, value.length);
+              let copied = false;
+              try {
+                copied = document.execCommand("copy");
+              } catch {}
+              field.remove();
+              $(id).focus();
+              if (!copied) {
+                window.prompt("Copy these decimal hours", value);
+                return;
+              }
+            }
+            message(value + " copied");
+          }),
+      );
+      const ticks = Array.from({ length: 64 }, () => {
+        const t = document.createElement("span");
+        t.className = "tick";
+        $("track").append(t);
+        return t;
+      });
+      const clockEngine = {
+        epoch: Date.now(),
+        mono: performance.now(),
+        source: "device",
+        syncMono: null,
+        lastAttempt: -Infinity,
+        syncing: false,
+        failure: false,
+        uncertain: false,
+      };
+      let syncGeneration = 0,
+        syncController = null,
+        hiddenSample = null;
+      let lastTick = { wall: Date.now(), mono: performance.now() };
+      const SYNC_INTERVAL = 15 * 60 * 1000;
+      const RETRY_INTERVAL = 2 * 60 * 1000;
+      function clockNow() {
+        return clockEngine.epoch + (performance.now() - clockEngine.mono);
+      }
+      function setClockReference(epoch, source) {
+        clockEngine.epoch = epoch;
+        clockEngine.mono = performance.now();
+        clockEngine.source = source;
+        clockEngine.syncMono = source === "network" ? clockEngine.mono : null;
+        clockEngine.failure = false;
+        clockEngine.uncertain = false;
+        hiddenSample = null;
+        lastTick = { wall: Date.now(), mono: performance.now() };
+      }
+      function renderClockSource() {
+        const e = clockEngine,
+          offline = navigator.onLine === false;
+        let state = e.source,
+          title,
+          note;
+        if (e.uncertain) {
+          state = "warning";
+          title = "Check the clock";
+          note = "Elapsed time may be incomplete. Sync now or calibrate using a trusted clock.";
+        } else if (e.source === "network") {
+          const age = Math.max(0, Math.floor((performance.now() - e.syncMono) / 60000));
+          const since = age === 0 ? "less than a minute ago" : age + " min ago";
+          const hold = offline || e.failure || age >= 16;
+          state = hold ? "holdover" : "network";
+          title = hold ? "Offline / holdover" : "Internet synchronized";
+          note = "Last verified " + since + " · internal timer running.";
+        } else if (e.source === "manual") {
+          title = "Manually calibrated";
+          note = "Internal timer running from your entered time.";
+          if (offline || e.failure) note += " Internet sync unavailable.";
+        } else {
+          title = "Device estimate · unverified";
+          note = "No internet or manual time reference yet. Verify before clocking in or out.";
+        }
+        if (e.syncing) {
+          note = "Requesting internet time… " + note;
+        } else if (e.failure && e.source === "device") {
+          note = "Internet sync unavailable. Set time manually or try again.";
+        }
+        if ($("clockSource").textContent !== title) $("clockSource").textContent = title;
+        $("clockSource").dataset.state = state;
+        $("clockNote").textContent = note;
+        $("syncClock").disabled = e.syncing;
+        $("syncClock").textContent = e.syncing ? "Syncing…" : "Sync now";
+      }
+      async function syncClock() {
+        if (clockEngine.syncing) return;
+        if (navigator.onLine === false) {
+          clockEngine.failure = true;
+          clockEngine.lastAttempt = performance.now();
+          renderClockSource();
+          return;
+        }
+        const generation = ++syncGeneration;
+        clockEngine.syncing = true;
+        clockEngine.lastAttempt = performance.now();
+        renderClockSource();
+        const controller = new AbortController();
+        syncController = controller;
+        const timeout = setTimeout(() => controller.abort(), 8000);
+        const start = performance.now();
+        try {
+          const response = await fetch("https://timeapi.io/api/Time/current/zone?timeZone=Etc%2FUTC", {
+            method: "GET",
+            mode: "cors",
+            credentials: "omit",
+            cache: "no-store",
+            referrerPolicy: "no-referrer",
+            signal: controller.signal,
+          });
+          if (!response.ok) throw Error("Time service unavailable.");
+          const data = await response.json(),
+            roundTrip = performance.now() - start;
+          if (roundTrip > 8000) throw Error("Slow response.");
+          // Approximate the return-trip delay; this is not a precision NTP clock.
+          const epoch = utcFromResponse(data) + roundTrip / 2;
+          if (generation !== syncGeneration) return;
+          setClockReference(epoch, "network");
+        } catch (e) {
+          if (generation === syncGeneration) clockEngine.failure = true;
+        } finally {
+          clearTimeout(timeout);
+          if (generation === syncGeneration) {
+            clockEngine.syncing = false;
+            syncController = null;
+            updateClock();
+          }
+        }
+      }
+      function autoSync(force = false) {
+        if (document.hidden || clockEngine.syncing || navigator.onLine === false) return;
+        const interval = clockEngine.failure || clockEngine.uncertain ? RETRY_INTERVAL : SYNC_INTERVAL;
+        if (force || performance.now() - clockEngine.lastAttempt >= interval) syncClock();
+      }
+      $("syncClock").onclick = () => syncClock();
+      function toggleManual(open) {
+        $("clockManual").hidden = !open;
+        $("manualToggle").setAttribute("aria-expanded", String(open));
+        if (open) {
+          const d = azDate(clockNow());
+          $("manualDate").value = dateKey(d);
+          $("manualTime").value = hhmmss(d);
+          $("manualError").textContent = "";
+        }
+      }
+      $("manualToggle").onclick = () => toggleManual($("clockManual").hidden);
+      $("clockManual").onsubmit = (e) => {
+        e.preventDefault();
+        const epoch = manualEpoch($("manualDate").value, $("manualTime").value);
+        if (!Number.isFinite(epoch)) {
+          $("manualError").textContent = "Enter a valid Arizona date and time.";
+          return;
+        }
+        // Cancel an older request so its late response cannot overwrite calibration.
+        syncGeneration++;
+        if (syncController) syncController.abort();
+        syncController = null;
+        clockEngine.syncing = false;
+        clockEngine.lastAttempt = performance.now();
+        setClockReference(epoch, "manual");
+        toggleManual(false);
+        updateClock();
+      };
+      function updateClock() {
+        const sample = { wall: Date.now(), mono: performance.now() };
+        const drift = sample.wall - lastTick.wall - (sample.mono - lastTick.mono);
+        if (Math.abs(drift) > 5000 && !clockEngine.uncertain) {
+          clockEngine.uncertain = true;
+          clockEngine.lastAttempt = -Infinity;
+        }
+        lastTick = sample;
+        const now = azDate(clockNow()),
+          t = time(now.getUTCHours() * 60 + now.getUTCMinutes()),
+          parts = labelTime(t).split(" ");
+        $("clock").innerHTML =
+          parts[0] +
+          "<small>:" +
+          String(now.getUTCSeconds()).padStart(2, "0") +
+          " " +
+          parts[1] +
+          "</small>";
+        $("date").textContent = now.toLocaleDateString("en-US", {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          timeZone: "UTC",
+        });
+        const { active, next, status, progress } = shiftState(now, settings);
+        $("status").textContent = status;
+        $("status").classList.toggle("active", !!active);
+        $("countdown").textContent = active
+          ? duration(Math.ceil((active.end - now) / 60000)) + " until clock-out"
+          : next
+            ? "Starts " +
+              (dateKey(next.start) === dateKey(now)
+                ? "today"
+                : next.start.toLocaleDateString("en-US", { weekday: "short", timeZone: "UTC" })) +
+              " at " +
+              labelTime(settings.normalStart)
+            : "";
+        const pos = Math.floor(progress * ticks.length);
+        ticks.forEach((t, i) => {
+          t.className = "tick" + (i < pos ? " past" : i === pos && active ? " current" : "");
+        });
+        renderClockSource();
+      }
+      // Browsers can suspend the monotonic clock during OS sleep. A wall/elapsed
+      // discrepancy is used ONLY to detect questionable holdover, never to set time.
+      function rememberHidden() {
+        if (!hiddenSample) hiddenSample = { wall: Date.now(), mono: performance.now() };
+      }
+      function onResume() {
+        if (hiddenSample) {
+          const wallDelta = Date.now() - hiddenSample.wall,
+            monoDelta = performance.now() - hiddenSample.mono;
+          if (Math.abs(wallDelta - monoDelta) > 5000) clockEngine.uncertain = true;
+          hiddenSample = null;
+        }
+        updateClock();
+        autoSync(clockEngine.uncertain || clockEngine.source === "device");
+      }
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) rememberHidden();
+        else onResume();
+      });
+      window.addEventListener("pagehide", rememberHidden);
+      window.addEventListener("pageshow", () => {
+        if (!document.hidden) onResume();
+      });
+      window.addEventListener("online", () => {
+        updateClock();
+        autoSync(true);
+      });
+      window.addEventListener("offline", () => {
+        clockEngine.failure = true;
+        updateClock();
+      });
+      function refresh() {
+        const s = settings;
+        $("normalStart").value = s.normalStart;
+        $("normalEnd").value = s.normalEnd;
+        $("paid").value = s.paid;
+        $("lunchMin").value = s.lunch;
+        $("scaleStart").textContent = labelTime(s.normalStart);
+        $("scaleEnd").textContent = labelTime(s.normalEnd);
+        $("windowText").textContent = labelTime(s.normalStart) + " – " + labelTime(s.normalEnd);
+        $("paidText").textContent = fmt(s.paid) + " hrs";
+        $("lunchText").textContent = s.lunch + " min";
+        names.forEach((id) => ($(id).max = s.paid));
+        setMode(mode);
+        planner();
+        updateClock();
+      }
+      function apply(s) {
+        settings = s;
+        $("lunch").value = "auto";
+        const persisted = save(key, s);
+        refresh();
+        $("settingsMsg").textContent = persisted
+          ? "Schedule saved on this device."
+          : "Schedule applied for this session. Browser storage is unavailable.";
+      }
+      $("settingsForm").onsubmit = (e) => {
+        e.preventDefault();
+        const s = {
+          normalStart: $("normalStart").value,
+          normalEnd: $("normalEnd").value,
+          paid: number("paid"),
+          lunch: number("lunchMin"),
+        };
+        if (!validSchedule(s)) {
+          $("settingsMsg").textContent =
+            "Choose different start and end times. Paid hours plus lunch must fit inside the shift.";
+          return;
+        }
+        apply(s);
+      };
+      $("defaults").onclick = () => apply({ ...defaults });
+      refresh();
+      convert();
+      page("daily");
+      setInterval(() => {
+        updateClock();
+        autoSync();
+      }, 1000);
+      autoSync();
+
+      $("offline").textContent = "Calculators work offline";
+    </script>
+  </body>
+</html>
